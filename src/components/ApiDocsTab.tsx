@@ -338,25 +338,31 @@ Console.WriteLine(body);`,
       />
 
       {/* Platform selector */}
-      <Flex align="center" justify="space-between" wrap="wrap" gap={12}>
+      <Flex align="center" justify="space-between" wrap="wrap" gap={10}>
         <Text strong>Chọn API muốn xem / test:</Text>
-        <Segmented<ApiPlatform>
-          value={platform}
-          onChange={handlePlatformChange}
-          options={[
-            { label: "Facebook UID (/api/v1/uid)", value: "facebook" },
-            { label: "TikTok Info (/api/v1/tiktok)", value: "tiktok" },
-          ]}
-        />
+        <div className="segmented-scroll">
+          <Segmented<ApiPlatform>
+            value={platform}
+            onChange={handlePlatformChange}
+            options={[
+              { label: "Facebook (/api/v1/uid)", value: "facebook" },
+              { label: "TikTok (/api/v1/tiktok)", value: "tiktok" },
+            ]}
+          />
+        </div>
       </Flex>
 
       {/* Endpoints summary */}
       <Descriptions bordered size="small" column={{ xs: 1, sm: 2 }}>
         <Descriptions.Item label="Endpoint">
-          <Space size="small">
+          <Space size="small" wrap>
             <Tag color="green">GET</Tag>
             <Tag color="blue">POST</Tag>
-            <Text code className="uid-mono">
+            <Text
+              code
+              className="uid-mono"
+              style={{ wordBreak: "break-all" }}
+            >
               {origin}
               {endpointPath}
             </Text>
@@ -392,16 +398,18 @@ Console.WriteLine(body);`,
       >
         <Flex vertical gap={12}>
           <Flex justify="space-between" wrap="wrap" gap={8} align="center">
-            <Segmented<PlaygroundMode>
-              value={mode}
-              onChange={(val) => setMode(val)}
-              options={[
-                { label: "GET (JSON)", value: "get_json" },
-                { label: "GET (Text)", value: "get_text" },
-                { label: "POST (1 link)", value: "post_single" },
-                { label: "POST (Batch)", value: "post_batch" },
-              ]}
-            />
+            <div className="segmented-scroll">
+              <Segmented<PlaygroundMode>
+                value={mode}
+                onChange={(val) => setMode(val)}
+                options={[
+                  { label: "GET (JSON)", value: "get_json" },
+                  { label: "GET (Text)", value: "get_text" },
+                  { label: "POST (1 link)", value: "post_single" },
+                  { label: "POST (Batch)", value: "post_batch" },
+                ]}
+              />
+            </div>
             <Input
               style={{ maxWidth: 260 }}
               prefix={<KeyOutlined />}

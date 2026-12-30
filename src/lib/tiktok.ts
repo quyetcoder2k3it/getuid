@@ -169,6 +169,21 @@ function toNum(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
+/**
+ * TikTok's legacy 32-bit signed `stats.heartCount` overflows to negative
+ * for accounts with > 2.14B likes (e.g. @khaby.lame). Prefer `statsV2`
+ * string values and fall back to unsigned 32-bit conversion when negative.
+ */
+function toSafeCount(v2: unknown, v1: unknown): number {
+  if (v2 !== undefined && v2 !== null && v2 !== "") {
+    const n2 = Number(v2);
+    if (Number.isFinite(n2) && n2 >= 0) return n2;
+  }
+  const n1 = Number(v1);
+  if (!Number.isFinite(n1)) return 0;
+  return n1 < 0 ? n1 + 4294967296 : n1;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function extractRehydrationScope(html: string): Record<string, any> | null {
   const match = html.match(
@@ -202,6 +217,7 @@ async function fetchPublicProfile(
 
     const u = userInfo.user;
     const s = userInfo.stats || {};
+    const s2 = userInfo.statsV2 || {};
     const finalUsername = u.uniqueId || cleanUser;
 
     return {
@@ -216,11 +232,14 @@ async function fetchPublicProfile(
       region: u.region || undefined,
       profileUrl: `https://www.tiktok.com/@${finalUsername}`,
       stats: {
-        followers: toNum(s.followerCount),
-        following: toNum(s.followingCount),
-        likes: toNum(s.heartCount ?? s.heart),
-        videos: toNum(s.videoCount),
-        friends: s.friendCount !== undefined ? toNum(s.friendCount) : undefined,
+        followers: toSafeCount(s2.followerCount, s.followerCount),
+        following: toSafeCount(s2.followingCount, s.followingCount),
+        likes: toSafeCount(s2.heartCount ?? s2.heart, s.heartCount ?? s.heart),
+        videos: toSafeCount(s2.videoCount, s.videoCount),
+        friends:
+          s2.friendCount !== undefined || s.friendCount !== undefined
+            ? toSafeCount(s2.friendCount, s.friendCount)
+            : undefined,
       },
     };
   } catch {
@@ -490,6 +509,7 @@ export async function checkTikTok(rawInput: string): Promise<TikTokCheckResult> 
     if (userInfo?.user?.id) {
       const u = userInfo.user;
       const s = userInfo.stats || {};
+      const s2 = userInfo.statsV2 || {};
       const username = u.uniqueId || urlInfo.username || "";
 
       return {
@@ -511,12 +531,17 @@ export async function checkTikTok(rawInput: string): Promise<TikTokCheckResult> 
           region: u.region || undefined,
           profileUrl: `https://www.tiktok.com/@${username}`,
           stats: {
-            followers: toNum(s.followerCount),
-            following: toNum(s.followingCount),
-            likes: toNum(s.heartCount ?? s.heart),
-            videos: toNum(s.videoCount),
+            followers: toSafeCount(s2.followerCount, s.followerCount),
+            following: toSafeCount(s2.followingCount, s.followingCount),
+            likes: toSafeCount(
+              s2.heartCount ?? s2.heart,
+              s.heartCount ?? s.heart
+            ),
+            videos: toSafeCount(s2.videoCount, s.videoCount),
             friends:
-              s.friendCount !== undefined ? toNum(s.friendCount) : undefined,
+              s2.friendCount !== undefined || s.friendCount !== undefined
+                ? toSafeCount(s2.friendCount, s.friendCount)
+                : undefined,
           },
         },
       };

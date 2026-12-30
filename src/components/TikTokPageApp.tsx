@@ -279,8 +279,8 @@ function TikTokWorkspace({
     {
       key: "website",
       title: "Website",
-      desc: "traodoisub.com",
-      href: "https://traodoisub.com/",
+      desc: "top1smm.vn",
+      href: "https://top1smm.vn/",
       bg: isDark ? "rgba(22, 119, 255, 0.16)" : "#e6f4ff",
       icon: <GlobalOutlined style={{ fontSize: 22, color: "#1677ff" }} />,
     },
@@ -288,7 +288,7 @@ function TikTokWorkspace({
       key: "group",
       title: "Group cộng đồng",
       desc: "Hỏi đáp & chia sẻ",
-      href: "https://www.facebook.com/groups/2564171870574339",
+      href: "/",
       bg: isDark ? "rgba(8, 151, 156, 0.16)" : "#e6fffb",
       icon: <TeamOutlined style={{ fontSize: 22, color: "#08979c" }} />,
     },
@@ -296,7 +296,7 @@ function TikTokWorkspace({
       key: "fanpage",
       title: "Fanpage",
       desc: "Cập nhật tin tức mới nhất",
-      href: "https://www.facebook.com/Support.TDS/",
+      href: "https://www.facebook.com/gaudzprovip/",
       bg: isDark ? "rgba(24, 119, 242, 0.16)" : "#e8f3ff",
       icon: <FacebookFilled style={{ fontSize: 22, color: "#1877F2" }} />,
     },
@@ -382,26 +382,20 @@ function TikTokWorkspace({
     <Layout id="top" style={{ minHeight: "100vh", background: token.colorBgLayout }}>
       <SiteHeader isDark={isDark} onToggleTheme={onToggleTheme} />
 
-      <Content
-        style={{
-          width: "100%",
-          maxWidth: 1020,
-          margin: "0 auto",
-          padding: "32px 16px 48px",
-        }}
-      >
+      <Content className="page-content">
         {/* Hero */}
         <Flex
           vertical
           align="center"
-          style={{ textAlign: "center", marginBottom: 28 }}
+          style={{ textAlign: "center", marginBottom: 24 }}
           gap={8}
         >
-          <Title level={2} style={{ marginBottom: 4 }}>
+          <Title level={2} className="hero-title" style={{ marginBottom: 4 }}>
             Công cụ Check TikTok — Lấy UID, SecUID & Video ID
           </Title>
           <Paragraph
             type="secondary"
+            className="hero-subtitle"
             style={{ maxWidth: 660, fontSize: 15, marginBottom: 4 }}
           >
             Kiểm tra nhanh thông tin kênh TikTok (UID, SecUID, Follower, Lượt
@@ -417,7 +411,7 @@ function TikTokWorkspace({
 
         {/* Main Card */}
         <Card
-          styles={{ body: { padding: "12px 24px 24px" } }}
+          className="main-tool-card"
           style={{
             borderRadius: 14,
             boxShadow: isDark

@@ -37,8 +37,130 @@ body {
   color: #1677ff !important;
 }
 
+.mobile-menu-btn {
+  display: none !important;
+}
+
+.page-content {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+}
+
+.main-tool-card > .ant-card-body {
+  padding: 12px 24px 24px;
+}
+
+.search-bar-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.search-bar-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-bar-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.segmented-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.ant-descriptions-view {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 @media (max-width: 768px) {
   .header-nav {
     display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-cta-btn {
+    display: none !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .site-header {
+    padding: 0 12px !important;
+    height: 60px !important;
+  }
+
+  .brand-text {
+    font-size: 16px !important;
+  }
+
+  .brand-icon {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .header-cta-btn {
+    padding-inline: 10px !important;
+    height: 34px !important;
+    font-size: 13px !important;
+  }
+
+  .page-content {
+    padding: 20px 12px 36px;
+  }
+
+  .hero-title {
+    font-size: 22px !important;
+    line-height: 1.3 !important;
+  }
+
+  .hero-subtitle {
+    font-size: 13.5px !important;
+  }
+
+  .main-tool-card > .ant-card-body {
+    padding: 8px 14px 18px;
+  }
+
+  .search-bar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-bar-actions {
+    width: 100%;
+  }
+
+  .search-bar-actions > .ant-btn {
+    flex: 1;
+  }
+
+  .ant-statistic-content {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: 16px !important;
+  }
+
+  .ant-statistic-content-value {
+    font-size: 16px !important;
+  }
+
+  .ant-descriptions-item-label {
+    white-space: nowrap;
   }
 }

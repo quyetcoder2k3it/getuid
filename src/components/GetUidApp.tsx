@@ -685,26 +685,20 @@ function GetUidWorkspace({
       <SiteHeader isDark={isDark} onToggleTheme={onToggleTheme} />
 
       {/* Main Content */}
-      <Content
-        style={{
-          width: "100%",
-          maxWidth: 1020,
-          margin: "0 auto",
-          padding: "32px 16px 48px",
-        }}
-      >
+      <Content className="page-content">
         {/* Hero */}
         <Flex
           vertical
           align="center"
-          style={{ textAlign: "center", marginBottom: 28 }}
+          style={{ textAlign: "center", marginBottom: 24 }}
           gap={8}
         >
-          <Title level={2} style={{ marginBottom: 4 }}>
+          <Title level={2} className="hero-title" style={{ marginBottom: 4 }}>
             Công cụ Lấy UID Facebook Trực Tuyến
           </Title>
           <Paragraph
             type="secondary"
+            className="hero-subtitle"
             style={{ maxWidth: 620, fontSize: 15, marginBottom: 4 }}
           >
             Dán đường dẫn Facebook (Trang cá nhân, Fanpage, Nhóm, Bài viết, Ảnh
@@ -719,7 +713,7 @@ function GetUidWorkspace({
 
         {/* Main Tool Card */}
         <Card
-          styles={{ body: { padding: "12px 24px 24px" } }}
+          className="main-tool-card"
           style={{
             borderRadius: 14,
             boxShadow: isDark
@@ -741,10 +735,10 @@ function GetUidWorkspace({
                 ),
                 children: (
                   <Flex vertical gap={20} style={{ paddingTop: 8 }}>
-                    <Flex gap={8} wrap="wrap">
+                    <div className="search-bar-row">
                       <Input
                         size="large"
-                        style={{ flex: 1, minWidth: 260 }}
+                        className="search-bar-input"
                         prefix={<LinkOutlined style={{ color: token.colorTextQuaternary }} />}
                         placeholder="Nhập link Facebook hoặc username (VD: https://facebook.com/zuck)"
                         value={singleInput}
@@ -752,25 +746,27 @@ function GetUidWorkspace({
                         onPressEnter={() => handleSingleSubmit()}
                         allowClear
                       />
-                      <Tooltip title="Dán từ clipboard">
+                      <div className="search-bar-actions">
+                        <Tooltip title="Dán từ clipboard">
+                          <Button
+                            size="large"
+                            icon={<SnippetsOutlined />}
+                            onClick={() => pasteInto(setSingleInput)}
+                          >
+                            Dán
+                          </Button>
+                        </Tooltip>
                         <Button
+                          type="primary"
                           size="large"
-                          icon={<SnippetsOutlined />}
-                          onClick={() => pasteInto(setSingleInput)}
+                          icon={<SearchOutlined />}
+                          loading={singleLoading}
+                          onClick={() => handleSingleSubmit()}
                         >
-                          Dán
+                          Lấy UID
                         </Button>
-                      </Tooltip>
-                      <Button
-                        type="primary"
-                        size="large"
-                        icon={<SearchOutlined />}
-                        loading={singleLoading}
-                        onClick={() => handleSingleSubmit()}
-                      >
-                        Lấy UID
-                      </Button>
-                    </Flex>
+                      </div>
+                    </div>
 
                     {/* Quick Examples */}
                     <Flex align="center" gap={8} wrap="wrap">
@@ -819,9 +815,10 @@ function GetUidWorkspace({
                                   strong
                                   className="uid-mono"
                                   style={{
-                                    fontSize: 30,
+                                    fontSize: "clamp(20px, 5.5vw, 30px)",
                                     color: token.colorPrimary,
                                     letterSpacing: 0.5,
+                                    wordBreak: "break-all",
                                   }}
                                 >
                                   {singleResult.uid}
@@ -885,8 +882,12 @@ function GetUidWorkspace({
                                     label="UID chủ bài viết"
                                     span={{ xs: 1, sm: 2 }}
                                   >
-                                    <Space size="small">
-                                      <Text strong className="uid-mono">
+                                    <Space size="small" wrap>
+                                      <Text
+                                        strong
+                                        className="uid-mono"
+                                        style={{ wordBreak: "break-all" }}
+                                      >
                                         {singleResult.ownerUid}
                                       </Text>
                                       <Button
@@ -921,8 +922,12 @@ function GetUidWorkspace({
                                     label="ID Ảnh (Photo ID)"
                                     span={{ xs: 1, sm: 2 }}
                                   >
-                                    <Space size="small">
-                                      <Text strong className="uid-mono">
+                                    <Space size="small" wrap>
+                                      <Text
+                                        strong
+                                        className="uid-mono"
+                                        style={{ wordBreak: "break-all" }}
+                                      >
                                         {singleResult.photoId}
                                       </Text>
                                       <Button
@@ -952,6 +957,7 @@ function GetUidWorkspace({
                                   }
                                   target="_blank"
                                   rel="noopener noreferrer"
+                                  style={{ wordBreak: "break-all" }}
                                 >
                                   {singleResult.profileUrl ??
                                     `https://fb.com/${singleResult.uid}`}

@@ -64,9 +64,16 @@ function formatNumber(n: number): string {
 }
 
 function formatCompact(n: number): string {
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000_000) {
+    return `${parseFloat((n / 1_000_000_000).toFixed(2))}B`;
+  }
+  if (abs >= 1_000_000) {
+    return `${parseFloat((n / 1_000_000).toFixed(1))}M`;
+  }
+  if (abs >= 10_000) {
+    return `${parseFloat((n / 1_000).toFixed(1))}K`;
+  }
   return formatNumber(n);
 }
 
@@ -142,10 +149,10 @@ export default function TikTokTab({ isDark }: { isDark: boolean }) {
 
   return (
     <Flex vertical gap={20} style={{ paddingTop: 8 }}>
-      <Flex gap={8} wrap="wrap">
+      <div className="search-bar-row">
         <Input
           size="large"
-          style={{ flex: 1, minWidth: 260 }}
+          className="search-bar-input"
           prefix={<LinkOutlined style={{ color: token.colorTextQuaternary }} />}
           placeholder="Nhập link TikTok (Profile, Video, vt.tiktok.com) hoặc @username"
           value={input}
@@ -153,21 +160,23 @@ export default function TikTokTab({ isDark }: { isDark: boolean }) {
           onPressEnter={() => handleCheck()}
           allowClear
         />
-        <Tooltip title="Dán từ clipboard">
-          <Button size="large" icon={<SnippetsOutlined />} onClick={handlePaste}>
-            Dán
+        <div className="search-bar-actions">
+          <Tooltip title="Dán từ clipboard">
+            <Button size="large" icon={<SnippetsOutlined />} onClick={handlePaste}>
+              Dán
+            </Button>
+          </Tooltip>
+          <Button
+            type="primary"
+            size="large"
+            icon={<SearchOutlined />}
+            loading={loading}
+            onClick={() => handleCheck()}
+          >
+            Check TikTok
           </Button>
-        </Tooltip>
-        <Button
-          type="primary"
-          size="large"
-          icon={<SearchOutlined />}
-          loading={loading}
-          onClick={() => handleCheck()}
-        >
-          Check TikTok
-        </Button>
-      </Flex>
+        </div>
+      </div>
 
       {/* Quick Examples */}
       <Flex align="center" gap={8} wrap="wrap">
@@ -253,7 +262,11 @@ export default function TikTokTab({ isDark }: { isDark: boolean }) {
                         <Text
                           strong
                           className="uid-mono"
-                          style={{ fontSize: 26, color: token.colorPrimary }}
+                          style={{
+                            fontSize: "clamp(18px, 5.2vw, 26px)",
+                            color: token.colorPrimary,
+                            wordBreak: "break-all",
+                          }}
                         >
                           {result.video.videoId}
                         </Text>
@@ -540,9 +553,9 @@ export default function TikTokTab({ isDark }: { isDark: boolean }) {
                   </Flex>
 
                   {result.user.stats && (
-                    <Row gutter={[12, 12]} style={{ marginBottom: 16 }}>
+                    <Row gutter={[10, 10]} style={{ marginBottom: 16 }}>
                       <Col xs={12} sm={6}>
-                        <Card size="small">
+                        <Card size="small" style={{ height: "100%" }}>
                           <Tooltip
                             title={formatNumber(result.user.stats.followers)}
                           >
@@ -555,7 +568,7 @@ export default function TikTokTab({ isDark }: { isDark: boolean }) {
                         </Card>
                       </Col>
                       <Col xs={12} sm={6}>
-                        <Card size="small">
+                        <Card size="small" style={{ height: "100%" }}>
                           <Tooltip
                             title={formatNumber(result.user.stats.following)}
                           >
@@ -568,7 +581,7 @@ export default function TikTokTab({ isDark }: { isDark: boolean }) {
                         </Card>
                       </Col>
                       <Col xs={12} sm={6}>
-                        <Card size="small">
+                        <Card size="small" style={{ height: "100%" }}>
                           <Tooltip
                             title={formatNumber(result.user.stats.likes)}
                           >
@@ -581,7 +594,7 @@ export default function TikTokTab({ isDark }: { isDark: boolean }) {
                         </Card>
                       </Col>
                       <Col xs={12} sm={6}>
-                        <Card size="small">
+                        <Card size="small" style={{ height: "100%" }}>
                           <Tooltip
                             title={formatNumber(result.user.stats.videos)}
                           >
