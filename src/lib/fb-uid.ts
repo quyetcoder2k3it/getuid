@@ -66,6 +66,37 @@ const FETCH_HEADERS = {
   "Upgrade-Insecure-Requests": "1",
 };
 
+const STRIP_QUERY_PARAMS = [
+  "mibextid",
+  "rdid",
+  "share_url",
+  "ref",
+  "_rdr",
+  "paipv",
+  "eav",
+  "fs",
+  "__cft__[0]",
+  "__tn__",
+];
+
+function canonicalizeFacebookUrl(parsed: URL): URL {
+  const clone = new URL(parsed.toString());
+  const host = clone.hostname.toLowerCase();
+  if (
+    host === "m.facebook.com" ||
+    host === "mbasic.facebook.com" ||
+    host === "touch.facebook.com" ||
+    host === "web.facebook.com" ||
+    host === "facebook.com"
+  ) {
+    clone.hostname = "www.facebook.com";
+  }
+  for (const key of STRIP_QUERY_PARAMS) {
+    clone.searchParams.delete(key);
+  }
+  return clone;
+}
+
 function isAllowedHost(hostname: string): boolean {
   return ALLOWED_HOSTS.has(hostname.toLowerCase());
 }
@@ -137,7 +168,7 @@ function normalizeInput(rawInput: string): {
           "Chỉ hỗ trợ đường dẫn Facebook (facebook.com, fb.com, fb.me) hoặc username/UID.",
       };
     }
-    return { url: parsed };
+    return { url: canonicalizeFacebookUrl(parsed) };
   } catch {
     return { error: "Định dạng URL không hợp lệ." };
   }
@@ -351,10 +382,14 @@ function extractFromHtml(
     { regex: /fb:\/\/group\/(\d{1,25})/i, type: "group" },
     { regex: /fb:\/\/event\/(\d{1,25})/i, type: "event" },
     { regex: /"userID"\s*:\s*"?(\d{5,25})"?/, type: "profile" },
+    { regex: /"selectedID"\s*:\s*"?(\d{5,25})"?/, type: "profile" },
     { regex: /"profile_id"\s*:\s*"?(\d{5,25})"?/, type: "profile" },
-    { regex: /"entity_id"\s*:\s*"(\d{5,25})"/, type: "profile" },
+    { regex: /\\?"entity_id\\?"\s*:\s*\\?"(\d{5,25})\\?"/, type: "profile" },
     { regex: /"pageID"\s*:\s*"?(\d{5,25})"?/, type: "page" },
+    { regex: /\\?"page_id\\?"\s*:\s*\\?"(\d{5,25})\\?"/, type: "page" },
     { regex: /"delegate_page_id"\s*:\s*"(\d{5,25})"/, type: "page" },
+    { regex: /"delegate_page"\s*:\s*\{\s*"id"\s*:\s*"(\d{5,25})"/, type: "page" },
+    { regex: /"profile_owner"\s*:\s*\{\s*"id"\s*:\s*"(\d{5,25})"/, type: "profile" },
     { regex: /"groupID"\s*:\s*"?(\d{5,25})"?/, type: "group" },
     { regex: /\\?"content_owner_id_new\\?"\s*:\s*\\?"(\d{5,25})\\?"/, type: "profile" },
     { regex: /"owning_profile_id"\s*:\s*"(\d{5,25})"/, type: "profile" },

@@ -30,6 +30,7 @@ const { Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
 type PlaygroundMode = "get_json" | "get_text" | "post_single" | "post_batch";
+type ApiPlatform = "facebook" | "tiktok";
 
 interface FieldDoc {
   key: string;
@@ -102,16 +103,25 @@ const FIELD_COLUMNS: TableColumnsType<FieldDoc> = [
   },
 ];
 
-export default function ApiDocsTab() {
+export default function ApiDocsTab({
+  defaultPlatform = "facebook",
+}: {
+  defaultPlatform?: ApiPlatform;
+} = {}) {
   const { message } = AntdApp.useApp();
   const { token } = theme.useToken();
 
+  const [platform, setPlatform] = useState<ApiPlatform>(defaultPlatform);
   const [mode, setMode] = useState<PlaygroundMode>("get_json");
   const [testUrl, setTestUrl] = useState(
-    "https://www.facebook.com/profile.php?id=4"
+    defaultPlatform === "tiktok"
+      ? "https://www.tiktok.com/@tiktok"
+      : "https://www.facebook.com/profile.php?id=4"
   );
   const [testBatch, setTestBatch] = useState(
-    "https://www.facebook.com/profile.php?id=4\nhttps://www.facebook.com/groups/123456789012345"
+    defaultPlatform === "tiktok"
+      ? "https://www.tiktok.com/@tiktok\nhttps://www.tiktok.com/@khaby.lame"
+      : "https://www.facebook.com/profile.php?id=4\nhttps://www.facebook.com/groups/123456789012345"
   );
   const [apiKey, setApiKey] = useState("");
   const [loading, setLoading] = useState(false);
@@ -133,6 +143,25 @@ export default function ApiDocsTab() {
     }
   };
 
+  const endpointPath =
+    platform === "facebook" ? "/api/v1/uid" : "/api/v1/tiktok";
+
+  const handlePlatformChange = (next: ApiPlatform) => {
+    setPlatform(next);
+    setResponseMeta(null);
+    if (next === "tiktok") {
+      setTestUrl("https://www.tiktok.com/@tiktok");
+      setTestBatch(
+        "https://www.tiktok.com/@tiktok\nhttps://www.tiktok.com/@khaby.lame"
+      );
+    } else {
+      setTestUrl("https://www.facebook.com/profile.php?id=4");
+      setTestBatch(
+        "https://www.facebook.com/profile.php?id=4\nhttps://www.facebook.com/groups/123456789012345"
+      );
+    }
+  };
+
   const handleRunTest = async () => {
     setLoading(true);
     const start = performance.now();
@@ -147,13 +176,13 @@ export default function ApiDocsTab() {
       if (mode === "get_json" || mode === "get_text") {
         const params = new URLSearchParams({ url: testUrl.trim() });
         if (mode === "get_text") params.set("format", "text");
-        res = await fetch(`/api/v1/uid?${params.toString()}`, {
+        res = await fetch(`${endpointPath}?${params.toString()}`, {
           method: "GET",
           headers,
         });
       } else if (mode === "post_single") {
         headers["Content-Type"] = "application/json";
-        res = await fetch("/api/v1/uid", {
+        res = await fetch(endpointPath, {
           method: "POST",
           headers,
           body: JSON.stringify({ url: testUrl.trim() }),
@@ -164,7 +193,7 @@ export default function ApiDocsTab() {
           .split(/\r?\n/)
           .map((s) => s.trim())
           .filter(Boolean);
-        res = await fetch("/api/v1/uid", {
+        res = await fetch(endpointPath, {
           method: "POST",
           headers,
           body: JSON.stringify({ urls }),
@@ -192,7 +221,11 @@ export default function ApiDocsTab() {
   };
 
   const snippets = useMemo(() => {
-    const sampleUrl = testUrl.trim() || "https://www.facebook.com/zuck";
+    const sampleUrl =
+      testUrl.trim() ||
+      (platform === "tiktok"
+        ? "https://www.tiktok.com/@tiktok"
+        : "https://www.facebook.com/zuck");
     const encoded = encodeURIComponent(sampleUrl);
     const keyHeaderCurl = apiKey.trim()
       ? ` \\\n  -H "X-API-Key: ${apiKey.trim()}"`
@@ -209,18 +242,18 @@ export default function ApiDocsTab() {
 
     return {
       curl: `# 1) GET lấy JSON
-curl -X GET "${origin}/api/v1/uid?url=${encoded}"${keyHeaderCurl}
+curl -X GET "${origin}${endpointPath}?url=${encoded}"${keyHeaderCurl}
 
 # 2) GET chỉ lấy chuỗi UID (tiện cho shell / Google Sheets)
-curl -X GET "${origin}/api/v1/uid?url=${encoded}&format=text"${keyHeaderCurl}
+curl -X GET "${origin}${endpointPath}?url=${encoded}&format=text"${keyHeaderCurl}
 
 # 3) POST lấy hàng loạt (tối đa 50 link)
-curl -X POST "${origin}/api/v1/uid" \\
+curl -X POST "${origin}${endpointPath}" \\
   -H "Content-Type: application/json"${keyHeaderCurl} \\
   -d '{"urls": ["${sampleUrl}", "https://www.facebook.com/profile.php?id=4"]}'`,
 
       js: `// Node.js / Browser / Extension
-const res = await fetch("${origin}/api/v1/uid", {
+const res = await fetch("${origin}${endpointPath}", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",${keyHeaderJs}
@@ -238,7 +271,7 @@ console.log("Owner UID:", json.data?.owner_uid);`,
       python: `import requests
 
 resp = requests.post(
-    "${origin}/api/v1/uid",
+    "${origin}${endpointPath}",
     headers={
         "Content-Type": "application/json",${keyHeaderPy}
     },
@@ -249,7 +282,7 @@ data = resp.json()
 print("UID:", data.get("data", {}).get("uid"))`,
 
       php: `<?php
-$ch = curl_init("${origin}/api/v1/uid");
+$ch = curl_init("${origin}${endpointPath}");
 curl_setopt_array($ch, [
   CURLOPT_RETURNTRANSFER => true,
   CURLOPT_POST => true,
@@ -268,13 +301,13 @@ echo $result["data"]["uid"] ?? "Not found";`,
 
 using var client = new HttpClient();
 ${apiKey.trim() ? `client.DefaultRequestHeaders.Add("X-API-Key", "${apiKey.trim()}");\n` : ""}var response = await client.PostAsJsonAsync(
-    "${origin}/api/v1/uid",
+    "${origin}${endpointPath}",
     new { url = "${sampleUrl}" }
 );
 var body = await response.Content.ReadAsStringAsync();
 Console.WriteLine(body);`,
     };
-  }, [origin, testUrl, apiKey]);
+  }, [origin, endpointPath, platform, testUrl, apiKey]);
 
   const codeBlockStyle: React.CSSProperties = {
     background: token.colorFillAlter,
@@ -304,6 +337,19 @@ Console.WriteLine(body);`,
         }
       />
 
+      {/* Platform selector */}
+      <Flex align="center" justify="space-between" wrap="wrap" gap={12}>
+        <Text strong>Chọn API muốn xem / test:</Text>
+        <Segmented<ApiPlatform>
+          value={platform}
+          onChange={handlePlatformChange}
+          options={[
+            { label: "Facebook UID (/api/v1/uid)", value: "facebook" },
+            { label: "TikTok Info (/api/v1/tiktok)", value: "tiktok" },
+          ]}
+        />
+      </Flex>
+
       {/* Endpoints summary */}
       <Descriptions bordered size="small" column={{ xs: 1, sm: 2 }}>
         <Descriptions.Item label="Endpoint">
@@ -311,13 +357,14 @@ Console.WriteLine(body);`,
             <Tag color="green">GET</Tag>
             <Tag color="blue">POST</Tag>
             <Text code className="uid-mono">
-              {origin}/api/v1/uid
+              {origin}
+              {endpointPath}
             </Text>
             <Button
               type="text"
               size="small"
               icon={<CopyOutlined />}
-              onClick={() => copyCode(`${origin}/api/v1/uid`, "Endpoint")}
+              onClick={() => copyCode(`${origin}${endpointPath}`, "Endpoint")}
             />
           </Space>
         </Descriptions.Item>

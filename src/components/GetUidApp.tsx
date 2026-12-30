@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import {
   Alert,
   App as AntdApp,
@@ -31,7 +32,6 @@ import viVN from "antd/locale/vi_VN";
 import {
   AimOutlined,
   ApiOutlined,
-  ArrowRightOutlined,
   CheckCircleOutlined,
   ClearOutlined,
   CloseCircleOutlined,
@@ -45,11 +45,10 @@ import {
   LinkOutlined,
   LockFilled,
   MobileOutlined,
-  MoonOutlined,
+  PlaySquareOutlined,
   QuestionCircleOutlined,
   SearchOutlined,
   SnippetsOutlined,
-  SunOutlined,
   TeamOutlined,
   ThunderboltFilled,
   ThunderboltOutlined,
@@ -62,8 +61,9 @@ import type {
   FbUidResult,
 } from "@/lib/fb-uid";
 import ApiDocsTab from "@/components/ApiDocsTab";
+import SiteHeader from "@/components/SiteHeader";
 
-const { Header, Content, Footer } = Layout;
+const { Content, Footer } = Layout;
 const { Title, Text, Paragraph } = Typography;
 const { TextArea } = Input;
 
@@ -682,113 +682,7 @@ function GetUidWorkspace({
 
   return (
     <Layout id="top" style={{ minHeight: "100vh", background: token.colorBgLayout }}>
-      {/* Header */}
-      <Header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          display: "flex",
-          alignItems: "center",
-          padding: "0 20px",
-          background: token.colorBgContainer,
-          borderBottom: `1px solid ${token.colorBorderSecondary}`,
-          height: 68,
-        }}
-      >
-        <Flex
-          align="center"
-          justify="space-between"
-          style={{ width: "100%", maxWidth: 1020, margin: "0 auto" }}
-          gap={16}
-        >
-          {/* Logo */}
-          <a
-            href="#top"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              textDecoration: "none",
-              flexShrink: 0,
-            }}
-          >
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 10,
-                background: "linear-gradient(135deg, #40a9ff 0%, #1677ff 100%)",
-                boxShadow: "0 4px 12px rgba(22, 119, 255, 0.28)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <SearchOutlined style={{ fontSize: 19, color: "#ffffff" }} />
-            </div>
-            <span
-              style={{
-                fontSize: 19,
-                fontWeight: 700,
-                letterSpacing: -0.3,
-                color: token.colorText,
-                lineHeight: 1,
-              }}
-            >
-              Get<span style={{ color: "#1677ff" }}>ID</span> Facebook
-            </span>
-          </a>
-
-          {/* Center Navigation */}
-          <nav className="header-nav" aria-label="Điều hướng chính">
-            <a href="#top" style={{ color: token.colorTextSecondary }}>
-              Trang chủ
-            </a>
-            <a href="#features" style={{ color: token.colorTextSecondary }}>
-              Tính năng
-            </a>
-            <a href="#faq" style={{ color: token.colorTextSecondary }}>
-              FAQ
-            </a>
-            <a href="#support" style={{ color: token.colorTextSecondary }}>
-              Hỗ trợ
-            </a>
-          </nav>
-
-          {/* Right CTA + Theme toggle */}
-          <Space size={10}>
-            <Tooltip
-              title={
-                isDark
-                  ? "Chuyển sang giao diện sáng"
-                  : "Chuyển sang giao diện tối"
-              }
-            >
-              <Button
-                shape="circle"
-                icon={isDark ? <SunOutlined /> : <MoonOutlined />}
-                onClick={onToggleTheme}
-              />
-            </Tooltip>
-            <Button
-              type="primary"
-              size="large"
-              href="https://top1smm.vn/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontWeight: 600,
-                borderRadius: 10,
-                paddingInline: 18,
-                boxShadow: "0 4px 12px rgba(22, 119, 255, 0.25)",
-              }}
-            >
-              Top1Smm.Vn <ArrowRightOutlined style={{ marginLeft: 4 }} />
-            </Button>
-          </Space>
-        </Flex>
-      </Header>
+      <SiteHeader isDark={isDark} onToggleTheme={onToggleTheme} />
 
       {/* Main Content */}
       <Content
@@ -811,11 +705,16 @@ function GetUidWorkspace({
           </Title>
           <Paragraph
             type="secondary"
-            style={{ maxWidth: 620, fontSize: 15, marginBottom: 0 }}
+            style={{ maxWidth: 620, fontSize: 15, marginBottom: 4 }}
           >
-            Dán đường dẫn Facebook (Trang cá nhân, Fanpage, Nhóm, Bài viết hoặc
-            link chia sẻ) để lấy mã định danh UID chỉ trong vài giây.
+            Dán đường dẫn Facebook (Trang cá nhân, Fanpage, Nhóm, Bài viết, Ảnh
+            hoặc link chia sẻ) để lấy mã định danh UID chỉ trong vài giây.
           </Paragraph>
+          <Link href="/tiktok">
+            <Button type="link" size="small" icon={<PlaySquareOutlined />}>
+              Chuyển sang trang Check TikTok (UID, SecUID & Video ID)
+            </Button>
+          </Link>
         </Flex>
 
         {/* Main Tool Card */}
@@ -973,13 +872,19 @@ function GetUidWorkspace({
                                   : "—"}
                               </Descriptions.Item>
                               {singleResult.name && (
-                                <Descriptions.Item label="Tên / Tiêu đề" span={2}>
+                                <Descriptions.Item
+                                  label="Tên / Tiêu đề"
+                                  span={{ xs: 1, sm: 2 }}
+                                >
                                   <Text strong>{singleResult.name}</Text>
                                 </Descriptions.Item>
                               )}
                               {singleResult.ownerUid &&
                                 singleResult.ownerUid !== singleResult.uid && (
-                                  <Descriptions.Item label="UID chủ bài viết" span={2}>
+                                  <Descriptions.Item
+                                    label="UID chủ bài viết"
+                                    span={{ xs: 1, sm: 2 }}
+                                  >
                                     <Space size="small">
                                       <Text strong className="uid-mono">
                                         {singleResult.ownerUid}
@@ -1012,7 +917,10 @@ function GetUidWorkspace({
                                 )}
                               {singleResult.photoId &&
                                 singleResult.photoId !== singleResult.uid && (
-                                  <Descriptions.Item label="ID Ảnh (Photo ID)" span={2}>
+                                  <Descriptions.Item
+                                    label="ID Ảnh (Photo ID)"
+                                    span={{ xs: 1, sm: 2 }}
+                                  >
                                     <Space size="small">
                                       <Text strong className="uid-mono">
                                         {singleResult.photoId}
@@ -1033,7 +941,10 @@ function GetUidWorkspace({
                                     </Space>
                                   </Descriptions.Item>
                                 )}
-                              <Descriptions.Item label="Link rút gọn" span={2}>
+                              <Descriptions.Item
+                                label="Link rút gọn"
+                                span={{ xs: 1, sm: 2 }}
+                              >
                                 <a
                                   href={
                                     singleResult.profileUrl ??
